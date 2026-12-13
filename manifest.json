@@ -1,0 +1,27 @@
+{
+  "name": "Warung Dash",
+  "short_name": "Warung Dash",
+  "description": "Original kids-friendly offline restaurant PWA game for iOS 12+ and mobile browsers.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#6ec6ff",
+  "theme_color": "#ff7043",
+  "icons": [
+    {
+      "src": "icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

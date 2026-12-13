@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Warung Dash">
+<meta name="theme-color" content="#ff7043">
+<title>Warung Dash</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #4fc3f7;
+  color: #3e2723;
+  font-family: "Trebuchet MS", "Comic Sans MS", -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: none;
+}
+#safe {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 0;
+  visibility: hidden;
+  height: 0;
+  height: constant(safe-area-inset-top);
+  height: env(safe-area-inset-top);
+}
+#c {
+  display: block;
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+.hud-btn {
+  position: fixed;
+  top: 32px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px;
+  border: 3px solid #5d4037;
+  border-radius: 12px;
+  background: #fff9c4;
+  color: #3e2723;
+  font-size: 14px;
+  font-weight: 800;
+  z-index: 20;
+  cursor: pointer;
+}
+#btn-snd { right: 12px; }
+#btn-pause { right: 74px; display: none; }
+
+.ov {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 248, 225, 0.96);
+  z-index: 15;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 36px 20px 32px 20px;
+  display: none;
+}
+.ov.show {
+  display: block;
+}
+.wrap {
+  max-width: 380px;
+  margin: 0 auto;
+}
+h1 {
+  margin: 6px 0 4px 0;
+  font-size: 34px;
+  line-height: 1.1;
+  color: #e65100;
+}
+.dev-credit {
+  margin: 0 0 12px 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: #0277bd;
+}
+.sub {
+  margin: 0 0 16px 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #5d4037;
+}
+.row {
+  margin-bottom: 15px;
+}
+label {
+  display: block;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #6d4c41;
+  margin-bottom: 6px;
+}
+input[type="text"] {
+  width: 100%;
+  height: 44px;
+  background: #ffffff;
+  border: 3px solid #ffb74d;
+  border-radius: 10px;
+  color: #3e2723;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 6px 10px;
+  -webkit-user-select: text;
+  user-select: text;
+  outline: none;
+}
+.lvl-grid {
+  margin-top: 6px;
+}
+.lvl-btn {
+  display: inline-block;
+  width: 18%;
+  margin-right: 2%;
+  height: 44px;
+  border: 3px solid #8d6e63;
+  border-radius: 10px;
+  background: #ffe082;
+  color: #3e2723;
+  font-size: 17px;
+  font-weight: 800;
+  text-align: center;
+  line-height: 38px;
+  cursor: pointer;
+}
+.lvl-btn:last-child { margin-right: 0; }
+.lvl-btn.sel {
+  border-color: #d84315;
+  background: #ff7043;
+  color: #ffffff;
+}
+.lvl-btn.lock {
+  opacity: 0.4;
+}
+.upg-btn {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border: 3px solid #81c784;
+  border-radius: 12px;
+  background: #e8f5e9;
+  color: #2e7d32;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+}
+.upg-btn span.price {
+  float: right;
+  color: #e65100;
+  font-weight: 800;
+}
+.upg-btn.maxed {
+  border-color: #4db6ac;
+  background: #e0f2f1;
+}
+.primary-btn {
+  display: block;
+  width: 100%;
+  height: 54px;
+  margin-top: 12px;
+  border: 3px solid #bf360c;
+  border-radius: 14px;
+  background: #ff7043;
+  color: #ffffff;
+  font-size: 19px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.sec-btn {
+  display: block;
+  width: 100%;
+  height: 46px;
+  margin-top: 10px;
+  border: 3px solid #8d6e63;
+  border-radius: 14px;
+  background: #fff9c4;
+  color: #3e2723;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.stat-line {
+  font-size: 16px;
+  font-weight: 700;
+  padding: 9px 0;
+  border-bottom: 2px dashed #d7ccc8;
+}
+.stat-line strong {
+  float: right;
+  color: #e65100;
+}
+.meta-note {
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #6d4c41;
+  line-height: 1.4;
+}
+#offline-status {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #2e7d32;
+}
+</style>
+</head>
+<body>
+<div id="safe"></div>
+<canvas id="c"></canvas>
+
+<button id="btn-pause" class="hud-btn" type="button">Pause</button>
+<button id="btn-snd" class="hud-btn" type="button">SFX Off</button>
+
+<div id="ov-menu" class="ov show">
+  <div class="wrap">
+    <h1>Warung Dash</h1>
+    <div class="dev-credit">Developer: Adi Asraf Yusof</div>
+    <p class="sub" id="lvl-desc">Stage 1: Sunny Kitchen &middot; Goal $120</p>
+
+    <div class="row">
+      <label for="nick">Little Chef Name</label>
+      <input id="nick" type="text" maxlength="16" placeholder="Chef Adi">
+    </div>
+
+    <div class="row">
+      <label>Pick Stage (Unlocked: <span id="unlocked-lbl">1</span>/5)</label>
+      <div class="lvl-grid" id="lvl-grid"></div>
+    </div>
+
+    <div class="row">
+      <label>Toy Kitchen Upgrades &middot; Stars Bank: $<span id="bank-lbl">0</span></label>
+      <button id="upg-shoes" class="upg-btn" type="button">Super Roller Shoes (Lv <span id="lv-shoes">1</span>) <span class="price" id="pr-shoes">$40</span></button>
+      <button id="upg-stove" class="upg-btn" type="button">Magic Fast Oven (Lv <span id="lv-stove">1</span>) <span class="price" id="pr-stove">$50</span></button>
+      <button id="upg-coffee" class="upg-btn" type="button">Yummy Juice Bar (Lv <span id="lv-coffee">1</span>) <span class="price" id="pr-coffee">$60</span></button>
+    </div>
+
+    <button id="btn-start" class="primary-btn" type="button">Play Warung!</button>
+    <div id="offline-status"></div>
+    <p class="meta-note">1. Tap cute friends at the bottom, then tap a table! 2. Tap ORDER! to cook. 3. Tap yummy food on counter, then tap the table. 4. Tap CLEAN! to wash plates!</p>
+  </div>
+</div>
+
+<div id="ov-pause" class="ov">
+  <div class="wrap">
+    <h1>Snack Break!</h1>
+    <div class="dev-credit">Developer: Adi Asraf Yusof</div>
+    <p class="sub">Your cute guests are waiting nicely.</p>
+    <button id="btn-resume" class="primary-btn" type="button">Keep Playing!</button>
+    <button id="btn-quit" class="sec-btn" type="button">Main Menu</button>
+  </div>
+</div>
+
+<div id="ov-end" class="ov">
+  <div class="wrap">
+    <h1 id="end-title">Yay! Great Job!</h1>
+    <div class="dev-credit">Developer: Adi Asraf Yusof</div>
+    <p class="sub" id="end-sub">Everyone loved your food!</p>
+    <div class="stat-line">Chef <strong id="st-chef">Chef Adi</strong></div>
+    <div class="stat-line">Coins Earned <strong id="st-earned">$0</strong></div>
+    <div class="stat-line">Stage Goal <strong id="st-goal">$120</strong></div>
+    <div class="stat-line">Total Stars Bank <strong id="st-bank">$0</strong></div>
+    <button id="btn-next" class="primary-btn" type="button">Next Stage!</button>
+    <button id="btn-retry" class="sec-btn" type="button">Play Again</button>
+    <button id="btn-home" class="sec-btn" type="button">Main Menu</button>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
