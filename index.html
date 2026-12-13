@@ -104,7 +104,7 @@ h1 {
   color: #5d4037;
 }
 .row {
-  margin-bottom: 15px;
+  margin-bottom: 14px;
 }
 label {
   display: block;
@@ -155,6 +155,30 @@ input[type="text"] {
 }
 .lvl-btn.lock {
   opacity: 0.4;
+}
+.spd-row {
+  margin-top: 6px;
+}
+.spd-btn {
+  display: inline-block;
+  width: 32%;
+  margin-right: 2%;
+  height: 44px;
+  border: 3px solid #8d6e63;
+  border-radius: 10px;
+  background: #fff9c4;
+  color: #3e2723;
+  font-size: 13px;
+  font-weight: 800;
+  text-align: center;
+  line-height: 38px;
+  cursor: pointer;
+}
+.spd-btn:last-child { margin-right: 0; }
+.spd-btn.sel {
+  border-color: #0277bd;
+  background: #4fc3f7;
+  color: #ffffff;
 }
 .upg-btn {
   display: block;
@@ -255,6 +279,15 @@ input[type="text"] {
     </div>
 
     <div class="row">
+      <label>Game Speed (Set For iPhone / PC)</label>
+      <div class="spd-row">
+        <button id="spd-slow" class="spd-btn" type="button">Chill 1.0x</button>
+        <button id="spd-med" class="spd-btn sel" type="button">Fast 1.5x</button>
+        <button id="spd-fast" class="spd-btn" type="button">Turbo 2.0x</button>
+      </div>
+    </div>
+
+    <div class="row">
       <label>Toy Kitchen Upgrades &middot; Stars Bank: $<span id="bank-lbl">0</span></label>
       <button id="upg-shoes" class="upg-btn" type="button">Super Roller Shoes (Lv <span id="lv-shoes">1</span>) <span class="price" id="pr-shoes">$40</span></button>
       <button id="upg-stove" class="upg-btn" type="button">Magic Fast Oven (Lv <span id="lv-stove">1</span>) <span class="price" id="pr-stove">$50</span></button>
@@ -272,6 +305,14 @@ input[type="text"] {
     <h1>Snack Break!</h1>
     <div class="dev-credit">Developer: Adi Asraf Yusof</div>
     <p class="sub">Your cute guests are waiting nicely.</p>
+    <div class="row">
+      <label>Game Speed</label>
+      <div class="spd-row">
+        <button id="pspd-slow" class="spd-btn" type="button">Chill 1.0x</button>
+        <button id="pspd-med" class="spd-btn" type="button">Fast 1.5x</button>
+        <button id="pspd-fast" class="spd-btn" type="button">Turbo 2.0x</button>
+      </div>
+    </div>
     <button id="btn-resume" class="primary-btn" type="button">Keep Playing!</button>
     <button id="btn-quit" class="sec-btn" type="button">Main Menu</button>
   </div>

@@ -42,13 +42,15 @@
     { name: 'Froggy', body: '#a5d6a7', ear: '#43a047', type: 'frog' }
   ];
 
+  // Speed presets: 1.0 (Chill), 1.5 (Fast default so iPhone feels snappy), 2.0 (Turbo)
   var save = {
     nick: 'Chef Adi',
     bank: 0,
     unlocked: 1,
     shoes: 1,
     stove: 1,
-    coffee: 1
+    coffee: 1,
+    speedMul: 1.5
   };
 
   function loadSave() {
@@ -63,6 +65,9 @@
           if (typeof parsed.shoes === 'number') save.shoes = Math.min(4, Math.max(1, Math.floor(parsed.shoes)));
           if (typeof parsed.stove === 'number') save.stove = Math.min(4, Math.max(1, Math.floor(parsed.stove)));
           if (typeof parsed.coffee === 'number') save.coffee = Math.min(4, Math.max(1, Math.floor(parsed.coffee)));
+          if (typeof parsed.speedMul === 'number' && parsed.speedMul >= 0.8 && parsed.speedMul <= 2.5) {
+            save.speedMul = parsed.speedMul;
+          }
         }
       }
     } catch (e) {}
@@ -370,6 +375,7 @@
     stopMusic();
     if (!soundOn) return;
     musicStep = 0;
+    var intervalMs = Math.max(120, Math.round(240 / save.speedMul));
     musicTimer = setInterval(function() {
       if (!soundOn || state !== 'play' || !audioCtx) return;
       var lvl = LEVELS[selectedLevel];
@@ -381,7 +387,7 @@
         playTone(base * 0.5, 'triangle', 0.16, 0.04);
       }
       musicStep++;
-    }, 240);
+    }, intervalMs);
   }
 
   function stopMusic() {
@@ -456,7 +462,7 @@
     chef.y = layout.floorY + layout.floorH * 0.5;
     chef.tx = chef.x;
     chef.ty = chef.y;
-    chef.speed = 245 + (save.shoes - 1) * 45;
+    chef.speed = 260 + (save.shoes - 1) * 50;
     chef.hands = [];
     chef.actionQueue = [];
 
@@ -689,7 +695,9 @@
     }
   }
 
-  function update(dt) {
+  function update(rawDt) {
+    // Apply user-controlled speed multiplier so iPhone and PC match user's preferred speed
+    var dt = rawDt * save.speedMul;
     animTime += dt;
     if (state !== 'play') return;
 
@@ -732,7 +740,7 @@
       var dx = act.tx - chef.x;
       var dy = act.ty - chef.y;
       var dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist < 8) {
+      if (dist < 10) {
         chef.x = act.tx;
         chef.y = act.ty;
         chef.actionQueue.shift();
@@ -855,7 +863,7 @@
 
     ctx.font = '700 12px "Trebuchet MS", sans-serif';
     ctx.fillStyle = timeLeft <= 12 ? '#d32f2f' : '#5d4037';
-    ctx.fillText('Stage ' + (selectedLevel + 1) + '  |  ' + timeLeft + 's', 18, layout.hudY + 31);
+    ctx.fillText('Stage ' + (selectedLevel + 1) + '  |  ' + timeLeft + 's  |  ' + save.speedMul + 'x', 18, layout.hudY + 31);
 
     var pct = Math.min(1, shiftEarned / Math.max(1, shiftGoal));
     ctx.fillStyle = '#ffe082';
@@ -1131,10 +1139,44 @@
     }
   }
 
+  function syncSpeedButtons() {
+    var pairs = [
+      ['spd-slow', 'pspd-slow', 1.0],
+      ['spd-med', 'pspd-med', 1.5],
+      ['spd-fast', 'pspd-fast', 2.0]
+    ];
+    for (var i = 0; i < pairs.length; i++) {
+      var active = Math.abs(save.speedMul - pairs[i][2]) < 0.05;
+      var b1 = document.getElementById(pairs[i][0]);
+      var b2 = document.getElementById(pairs[i][1]);
+      if (b1) b1.className = 'spd-btn' + (active ? ' sel' : '');
+      if (b2) b2.className = 'spd-btn' + (active ? ' sel' : '');
+    }
+  }
+
+  function setSpeed(mul) {
+    save.speedMul = mul;
+    writeSave();
+    syncSpeedButtons();
+    sfxTap();
+    if (soundOn && state === 'play') {
+      startMusic();
+    }
+    draw();
+  }
+
+  document.getElementById('spd-slow').addEventListener('click', function() { setSpeed(1.0); });
+  document.getElementById('spd-med').addEventListener('click', function() { setSpeed(1.5); });
+  document.getElementById('spd-fast').addEventListener('click', function() { setSpeed(2.0); });
+  document.getElementById('pspd-slow').addEventListener('click', function() { setSpeed(1.0); });
+  document.getElementById('pspd-med').addEventListener('click', function() { setSpeed(1.5); });
+  document.getElementById('pspd-fast').addEventListener('click', function() { setSpeed(2.0); });
+
   function refreshMenuUI() {
     nickInput.value = save.nick;
     unlockedLbl.textContent = String(save.unlocked);
     bankLbl.textContent = String(save.bank);
+    syncSpeedButtons();
 
     var lvl = LEVELS[selectedLevel];
     lvlDescEl.textContent = 'Stage ' + (selectedLevel + 1) + ': ' + lvl.name + ' · Goal $' + lvl.goal;
@@ -1207,6 +1249,7 @@
     if (state === 'play') {
       state = 'pause';
       stopMusic();
+      syncSpeedButtons();
       ovPause.className = 'ov show';
     }
   });
@@ -1246,6 +1289,7 @@
     if (document.hidden && state === 'play') {
       state = 'pause';
       stopMusic();
+      syncSpeedButtons();
       ovPause.className = 'ov show';
     }
   });
@@ -1281,12 +1325,12 @@
   function tick(ts) {
     var now = ts || Date.now();
     if (!lastTs) lastTs = now;
-    var dt = (now - lastTs) / 1000;
+    var rawDt = (now - lastTs) / 1000;
     lastTs = now;
-    if (dt > 1 / 30) dt = 1 / 30;
-    if (dt < 0) dt = 0;
+    if (rawDt > 1 / 30) rawDt = 1 / 30;
+    if (rawDt < 0) rawDt = 0;
 
-    update(dt);
+    update(rawDt);
     draw();
   }
 
