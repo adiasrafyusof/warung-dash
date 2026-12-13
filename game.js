@@ -29,7 +29,6 @@
     { name: 'Starlight Party', bg: '#5c6bc0', floor1: '#e8eaf6', floor2: '#c5cae9', wall: '#3949ab', key: 392.00 }
   ];
 
-  // Build 20 distinct stages (2 to 4 tables, progressive goals & gentler kid-friendly patience)
   var LEVELS = [];
   for (var idx = 0; idx < 20; idx++) {
     var th = THEMES[idx % THEMES.length];
@@ -121,6 +120,9 @@
   var topPad = 36;
   var animTime = 0;
 
+  // Offscreen cached floor tile canvas per level to save GPU/CPU on iPhone 6 (A8)
+  var floorCache = { key: '', canvas: null };
+
   var layout = {
     hudY: 36,
     hudH: 48,
@@ -145,11 +147,38 @@
     return { w: w, h: h };
   }
 
+  function buildFloorCache(lvl) {
+    var fw = Math.max(60, W - 20);
+    var fh = Math.max(60, layout.floorH);
+    var cKey = selectedLevel + ':' + fw + 'x' + fh;
+    if (floorCache.key === cKey && floorCache.canvas) return;
+    try {
+      var off = document.createElement('canvas');
+      off.width = fw;
+      off.height = fh;
+      var octx = off.getContext('2d');
+      var tile = 36;
+      for (var fy = 0; fy < fh; fy += tile) {
+        for (var fx = 0; fx < fw; fx += tile) {
+          var odd = (Math.floor(fx / tile) + Math.floor(fy / tile)) % 2 === 0;
+          octx.fillStyle = odd ? lvl.floor1 : lvl.floor2;
+          octx.fillRect(fx, fy, tile, tile);
+        }
+      }
+      floorCache.key = cKey;
+      floorCache.canvas = off;
+    } catch (e) {
+      floorCache.canvas = null;
+    }
+  }
+
   function computeLayout() {
     var vp = getViewportSize();
     W = vp.w;
     H = vp.h;
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Cap DPR at 1.5 on older iOS devices for smooth 30-60fps rendering
+    var rawDpr = window.devicePixelRatio || 1;
+    dpr = rawDpr > 1.5 ? 1.5 : rawDpr;
     canvas.width = Math.floor(W * dpr);
     canvas.height = Math.floor(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -233,6 +262,8 @@
         h: layout.doorH - 28
       });
     }
+
+    buildFloorCache(lvl);
   }
 
   function rr(x, y, w, h, r) {
@@ -251,7 +282,6 @@
   }
 
   function drawDishIcon(dishId, cx, cy, rad) {
-    ctx.save();
     if (dishId === 0) {
       ctx.fillStyle = '#ffb74d';
       ctx.beginPath();
@@ -296,11 +326,9 @@
       ctx.arc(cx, cy + rad * 0.25, 1.5, 0, Math.PI * 2);
       ctx.fill();
     }
-    ctx.restore();
   }
 
   function drawBuddyFace(buddy, cx, cy, rad) {
-    ctx.save();
     ctx.fillStyle = buddy.ear;
     if (buddy.type === 'bunny') {
       ctx.beginPath();
@@ -348,7 +376,6 @@
     ctx.beginPath();
     ctx.arc(cx, cy + rad * 0.12, rad * 0.22, 0.15 * Math.PI, 0.85 * Math.PI);
     ctx.stroke();
-    ctx.restore();
   }
 
   var audioCtx = null;
@@ -869,14 +896,15 @@
     ctx.fillStyle = lvl.bg;
     ctx.fillRect(0, 0, W, H);
 
+    // Lightweight cloud
     ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
     var cloudX = (animTime * 14) % (W + 120) - 60;
     ctx.beginPath();
-    ctx.arc(cloudX, layout.hudY + 18, 22, 0, Math.PI * 2);
-    ctx.arc(cloudX + 20, layout.hudY + 14, 26, 0, Math.PI * 2);
-    ctx.arc(cloudX + 42, layout.hudY + 20, 20, 0, Math.PI * 2);
+    ctx.arc(cloudX, layout.hudY + 18, 20, 0, Math.PI * 2);
+    ctx.arc(cloudX + 20, layout.hudY + 15, 22, 0, Math.PI * 2);
     ctx.fill();
 
+    // Top HUD Card
     var barW = Math.max(115, W - 180);
     ctx.fillStyle = '#fffde7';
     rr(10, layout.hudY - 2, barW + 14, 52, 12);
@@ -887,12 +915,12 @@
 
     var timeLeft = Math.max(0, Math.ceil(shiftDuration - shiftTime));
     ctx.fillStyle = '#e65100';
-    ctx.font = '800 16px "Trebuchet MS", sans-serif';
+    ctx.font = '800 16px -apple-system, BlinkMacSystemFont, sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillText('$' + shiftEarned + ' / $' + shiftGoal, 18, layout.hudY + 13);
 
-    ctx.font = '700 12px "Trebuchet MS", sans-serif';
+    ctx.font = '700 12px -apple-system, BlinkMacSystemFont, sans-serif';
     ctx.fillStyle = timeLeft <= 12 ? '#d32f2f' : '#5d4037';
     ctx.fillText('Stage ' + (selectedLevel + 1) + '  |  ' + timeLeft + 's  |  ' + save.speedMul + 'x', 18, layout.hudY + 31);
 
@@ -904,6 +932,7 @@
     rr(18, layout.hudY + 40, (barW - 4) * pct, 6, 3);
     ctx.fill();
 
+    // Kitchen Counter
     ctx.fillStyle = lvl.wall;
     rr(10, layout.kitchenY, W - 20, layout.kitchenH, 14);
     ctx.fill();
@@ -930,7 +959,7 @@
           rr(cs.x + 2, cs.y + 2, cs.w - 4, cs.h - 4, 9);
           ctx.stroke();
           ctx.fillStyle = '#2e7d32';
-          ctx.font = '800 11px "Trebuchet MS", sans-serif';
+          ctx.font = '800 11px -apple-system, BlinkMacSystemFont, sans-serif';
           ctx.textAlign = 'center';
           ctx.fillText('YUM!', cs.x + cs.w * 0.5, cs.y + cs.h - 9);
         } else {
@@ -942,7 +971,7 @@
         }
       } else {
         ctx.fillStyle = '#a1887f';
-        ctx.font = '800 11px "Trebuchet MS", sans-serif';
+        ctx.font = '800 11px -apple-system, BlinkMacSystemFont, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('OVEN', cs.x + cs.w * 0.5, cs.y + cs.h * 0.52);
       }
@@ -956,7 +985,7 @@
     ctx.strokeStyle = '#f57f17';
     ctx.stroke();
     ctx.fillStyle = '#e65100';
-    ctx.font = '800 11px "Trebuchet MS", sans-serif';
+    ctx.font = '800 11px -apple-system, BlinkMacSystemFont, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('JUICE', cf.x + cf.w * 0.5, cf.y + cf.h * 0.52);
 
@@ -970,18 +999,19 @@
     ctx.fillStyle = '#c62828';
     ctx.fillText('BIN', tr.x + tr.w * 0.5, tr.y + tr.h * 0.52);
 
-    ctx.save();
-    rr(10, layout.floorY, W - 20, layout.floorH, 16);
-    ctx.clip();
-    var tile = 34;
-    for (var fy = layout.floorY; fy < layout.floorY + layout.floorH; fy += tile) {
-      for (var fx = 10; fx < W - 10; fx += tile) {
-        var odd = (Math.floor((fx - 10) / tile) + Math.floor((fy - layout.floorY) / tile)) % 2 === 0;
-        ctx.fillStyle = odd ? lvl.floor1 : lvl.floor2;
-        ctx.fillRect(fx, fy, tile, tile);
-      }
+    // Draw cached dining floor
+    buildFloorCache(lvl);
+    if (floorCache.canvas) {
+      ctx.save();
+      rr(10, layout.floorY, W - 20, layout.floorH, 16);
+      ctx.clip();
+      ctx.drawImage(floorCache.canvas, 10, layout.floorY);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = lvl.floor1;
+      rr(10, layout.floorY, W - 20, layout.floorH, 16);
+      ctx.fill();
     }
-    ctx.restore();
     ctx.lineWidth = 3;
     ctx.strokeStyle = '#5d4037';
     rr(10, layout.floorY, W - 20, layout.floorH, 16);
@@ -1017,29 +1047,29 @@
       ctx.textBaseline = 'middle';
       if (tbl.state === 'empty') {
         ctx.fillStyle = '#8d6e63';
-        ctx.font = '800 13px "Trebuchet MS", sans-serif';
+        ctx.font = '800 13px -apple-system, BlinkMacSystemFont, sans-serif';
         ctx.fillText('Table ' + (t + 1), lt.cx, lt.cy);
       } else if (tbl.state === 'deciding') {
         ctx.fillStyle = '#6d4c41';
-        ctx.font = '800 12px "Trebuchet MS", sans-serif';
+        ctx.font = '800 12px -apple-system, BlinkMacSystemFont, sans-serif';
         ctx.fillText('Reading...', lt.cx, lt.cy);
       } else if (tbl.state === 'ordering') {
         drawDishIcon(tbl.dishId, lt.cx, lt.cy - 6, 13);
         ctx.fillStyle = '#e65100';
-        ctx.font = '800 11px "Trebuchet MS", sans-serif';
+        ctx.font = '800 11px -apple-system, BlinkMacSystemFont, sans-serif';
         ctx.fillText('ORDER!', lt.cx, lt.cy + 16);
       } else if (tbl.state === 'waiting') {
         drawDishIcon(tbl.dishId, lt.cx, lt.cy - 6, 13);
         ctx.fillStyle = '#3e2723';
-        ctx.font = '800 11px "Trebuchet MS", sans-serif';
+        ctx.font = '800 11px -apple-system, BlinkMacSystemFont, sans-serif';
         ctx.fillText(DISHES[tbl.dishId].name, lt.cx, lt.cy + 16);
       } else if (tbl.state === 'eating') {
         ctx.fillStyle = '#2e7d32';
-        ctx.font = '800 13px "Trebuchet MS", sans-serif';
+        ctx.font = '800 13px -apple-system, BlinkMacSystemFont, sans-serif';
         ctx.fillText('NOM NOM!', lt.cx, lt.cy);
       } else if (tbl.state === 'dirty') {
         ctx.fillStyle = '#d84315';
-        ctx.font = '800 12px "Trebuchet MS", sans-serif';
+        ctx.font = '800 12px -apple-system, BlinkMacSystemFont, sans-serif';
         ctx.fillText('CLEAN!', lt.cx, lt.cy);
       }
 
@@ -1114,7 +1144,7 @@
     ctx.stroke();
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = '800 11px "Trebuchet MS", sans-serif';
+    ctx.font = '800 11px -apple-system, BlinkMacSystemFont, sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText('CUTE FRIENDS WAITING (TAP FRIEND THEN TABLE)', 18, layout.doorY + 13);
 
@@ -1150,7 +1180,7 @@
     for (var f = 0; f < floaters.length; f++) {
       var fl = floaters[f];
       ctx.fillStyle = fl.color;
-      ctx.font = '800 15px "Trebuchet MS", sans-serif';
+      ctx.font = '800 15px -apple-system, BlinkMacSystemFont, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(fl.text, fl.x, fl.y);
     }
@@ -1164,7 +1194,7 @@
       ctx.strokeStyle = '#ff7043';
       ctx.stroke();
       ctx.fillStyle = '#3e2723';
-      ctx.font = '800 12px "Trebuchet MS", sans-serif';
+      ctx.font = '800 12px -apple-system, BlinkMacSystemFont, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(toasts[ti].text, W * 0.5, ty);
     }
@@ -1359,7 +1389,7 @@
     if (!lastTs) lastTs = now;
     var rawDt = (now - lastTs) / 1000;
     lastTs = now;
-    if (rawDt > 1 / 30) rawDt = 1 / 30;
+    if (rawDt > 1 / 20) rawDt = 1 / 20;
     if (rawDt < 0) rawDt = 0;
 
     update(rawDt);
@@ -1374,10 +1404,10 @@
   }
 
   setInterval(function() {
-    if (Date.now() - lastTs > 80) {
+    if (Date.now() - lastTs > 90) {
       tick(Date.now());
     }
-  }, 50);
+  }, 60);
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').then(function(reg) {

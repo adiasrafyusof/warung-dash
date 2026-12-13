@@ -1,7 +1,7 @@
 {
   "name": "Warung Dash",
   "short_name": "Warung Dash",
-  "description": "Original kids-friendly offline restaurant PWA game with 20 stages for iOS 12+ and mobile browsers.",
+  "description": "Original kids-friendly offline restaurant PWA game optimized for iPhone 6 (iOS 12.5.8).",
   "start_url": "./",
   "display": "standalone",
   "orientation": "portrait",

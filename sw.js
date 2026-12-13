@@ -1,6 +1,6 @@
 'use strict';
 
-var CACHE = 'warung-dash-kids-v6';
+var CACHE = 'warung-dash-kids-v7';
 var ASSETS = [
   './',
   'game.js',
