@@ -51,7 +51,7 @@ html, body {
   top: 32px;
   min-width: 44px;
   height: 44px;
-  padding: 0 10px;
+  padding: 0 12px;
   border: 3px solid #5d4037;
   border-radius: 12px;
   background: #fff9c4;
@@ -61,8 +61,8 @@ html, body {
   z-index: 20;
   cursor: pointer;
 }
-#btn-snd { right: 10px; }
-#btn-pause { right: 86px; display: none; }
+#btn-snd { right: 12px; }
+#btn-pause { right: 94px; display: none; }
 
 .ov {
   position: fixed;
@@ -70,11 +70,11 @@ html, body {
   top: 0;
   right: 0;
   bottom: 0;
-  background: rgba(255, 248, 225, 0.96);
+  background: rgba(255, 248, 225, 0.97);
   z-index: 15;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 36px 20px 32px 20px;
+  padding: 36px 20px 36px 20px;
   display: none;
 }
 .ov.show {
@@ -97,14 +97,14 @@ h1 {
   color: #0277bd;
 }
 .sub {
-  margin: 0 0 16px 0;
+  margin: 0 0 18px 0;
   font-size: 15px;
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.4;
   color: #5d4037;
 }
 .row {
-  margin-bottom: 14px;
+  margin-bottom: 20px;
 }
 label {
   display: block;
@@ -113,7 +113,7 @@ label {
   text-transform: uppercase;
   letter-spacing: 0.6px;
   color: #6d4c41;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 input[type="text"] {
   width: 100%;
@@ -124,30 +124,31 @@ input[type="text"] {
   color: #3e2723;
   font-size: 16px;
   font-weight: 700;
-  padding: 6px 10px;
+  padding: 6px 12px;
   -webkit-user-select: text;
   user-select: text;
   outline: none;
 }
 .lvl-grid {
-  margin-top: 6px;
+  margin-top: 8px;
 }
 .lvl-btn {
   display: inline-block;
-  width: 18%;
+  width: 18.4%;
   margin-right: 2%;
+  margin-bottom: 8px;
   height: 44px;
   border: 3px solid #8d6e63;
   border-radius: 10px;
   background: #ffe082;
   color: #3e2723;
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 800;
   text-align: center;
   line-height: 38px;
   cursor: pointer;
 }
-.lvl-btn:last-child { margin-right: 0; }
+.lvl-btn:nth-child(5n) { margin-right: 0; }
 .lvl-btn.sel {
   border-color: #d84315;
   background: #ff7043;
@@ -157,12 +158,12 @@ input[type="text"] {
   opacity: 0.4;
 }
 .spd-row {
-  margin-top: 6px;
+  margin-top: 8px;
 }
 .spd-btn {
   display: inline-block;
-  width: 32%;
-  margin-right: 2%;
+  width: 31.33%;
+  margin-right: 3%;
   height: 44px;
   border: 3px solid #8d6e63;
   border-radius: 10px;
@@ -183,9 +184,9 @@ input[type="text"] {
 .upg-btn {
   display: block;
   width: 100%;
-  min-height: 46px;
-  margin-bottom: 8px;
-  padding: 10px 12px;
+  min-height: 48px;
+  margin-bottom: 12px;
+  padding: 12px 14px;
   border: 3px solid #81c784;
   border-radius: 12px;
   background: #e8f5e9;
@@ -195,6 +196,7 @@ input[type="text"] {
   text-align: left;
   cursor: pointer;
 }
+.upg-btn:last-child { margin-bottom: 0; }
 .upg-btn span.price {
   float: right;
   color: #e65100;
@@ -208,7 +210,7 @@ input[type="text"] {
   display: block;
   width: 100%;
   height: 54px;
-  margin-top: 12px;
+  margin-top: 18px;
   border: 3px solid #bf360c;
   border-radius: 14px;
   background: #ff7043;
@@ -220,8 +222,8 @@ input[type="text"] {
 .sec-btn {
   display: block;
   width: 100%;
-  height: 46px;
-  margin-top: 10px;
+  height: 48px;
+  margin-top: 12px;
   border: 3px solid #8d6e63;
   border-radius: 14px;
   background: #fff9c4;
@@ -233,7 +235,7 @@ input[type="text"] {
 .stat-line {
   font-size: 16px;
   font-weight: 700;
-  padding: 9px 0;
+  padding: 10px 0;
   border-bottom: 2px dashed #d7ccc8;
 }
 .stat-line strong {
@@ -241,14 +243,14 @@ input[type="text"] {
   color: #e65100;
 }
 .meta-note {
-  margin-top: 12px;
+  margin-top: 14px;
   font-size: 13px;
   font-weight: 600;
   color: #6d4c41;
-  line-height: 1.4;
+  line-height: 1.45;
 }
 #offline-status {
-  margin-top: 8px;
+  margin-top: 10px;
   font-size: 13px;
   font-weight: 800;
   color: #2e7d32;
@@ -274,7 +276,7 @@ input[type="text"] {
     </div>
 
     <div class="row">
-      <label>Pick Stage (Unlocked: <span id="unlocked-lbl">1</span>/5)</label>
+      <label>Pick Stage (Unlocked: <span id="unlocked-lbl">1</span>/<span id="total-lvls-lbl">20</span>)</label>
       <div class="lvl-grid" id="lvl-grid"></div>
     </div>
 

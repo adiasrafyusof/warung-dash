@@ -14,19 +14,52 @@
   var nickInput = document.getElementById('nick');
   var lvlDescEl = document.getElementById('lvl-desc');
   var unlockedLbl = document.getElementById('unlocked-lbl');
+  var totalLvlsLbl = document.getElementById('total-lvls-lbl');
   var lvlGrid = document.getElementById('lvl-grid');
   var bankLbl = document.getElementById('bank-lbl');
   var offlineStatus = document.getElementById('offline-status');
 
   var STORAGE_KEY = 'warung_dash_kids_v1';
 
-  var LEVELS = [
-    { name: 'Sunny Kitchen', goal: 120, tables: 2, duration: 75, spawnRate: 13.0, cookTime: 4.0, eatTime: 4.5, patience: 38, bg: '#4fc3f7', floor1: '#fff9c4', floor2: '#ffe082', wall: '#ff8a65', tempo: 118, key: 261.63 },
-    { name: 'Candy Picnic', goal: 220, tables: 3, duration: 85, spawnRate: 11.5, cookTime: 3.8, eatTime: 4.3, patience: 35, bg: '#f48fb1', floor1: '#fce4ec', floor2: '#f8bbd0', wall: '#ec407a', tempo: 124, key: 293.66 },
-    { name: 'Treehouse Cafe', goal: 340, tables: 3, duration: 90, spawnRate: 10.0, cookTime: 3.6, eatTime: 4.2, patience: 33, bg: '#81c784', floor1: '#e8f5e9', floor2: '#c8e6c9', wall: '#43a047', tempo: 130, key: 329.63 },
-    { name: 'Rainbow Warung', goal: 480, tables: 4, duration: 95, spawnRate: 9.0, cookTime: 3.5, eatTime: 4.0, patience: 31, bg: '#ba68c8', floor1: '#f3e5f5', floor2: '#e1bee7', wall: '#8e24aa', tempo: 136, key: 349.23 },
-    { name: 'Starlight Party', goal: 650, tables: 4, duration: 105, spawnRate: 8.0, cookTime: 3.3, eatTime: 3.8, patience: 30, bg: '#5c6bc0', floor1: '#e8eaf6', floor2: '#c5cae9', wall: '#3949ab', tempo: 142, key: 392.00 }
+  var THEMES = [
+    { name: 'Sunny Kitchen', bg: '#4fc3f7', floor1: '#fff9c4', floor2: '#ffe082', wall: '#ff8a65', key: 261.63 },
+    { name: 'Candy Picnic', bg: '#f48fb1', floor1: '#fce4ec', floor2: '#f8bbd0', wall: '#ec407a', key: 293.66 },
+    { name: 'Treehouse Cafe', bg: '#81c784', floor1: '#e8f5e9', floor2: '#c8e6c9', wall: '#43a047', key: 329.63 },
+    { name: 'Rainbow Warung', bg: '#ba68c8', floor1: '#f3e5f5', floor2: '#e1bee7', wall: '#8e24aa', key: 349.23 },
+    { name: 'Starlight Party', bg: '#5c6bc0', floor1: '#e8eaf6', floor2: '#c5cae9', wall: '#3949ab', key: 392.00 }
   ];
+
+  // Build 20 distinct stages (2 to 4 tables, progressive goals & gentler kid-friendly patience)
+  var LEVELS = [];
+  for (var idx = 0; idx < 20; idx++) {
+    var th = THEMES[idx % THEMES.length];
+    var cycle = Math.floor(idx / THEMES.length) + 1;
+    var tblCount = idx < 4 ? 2 : (idx < 10 ? 3 : 4);
+    var stageGoal = 120 + idx * 55 + (cycle - 1) * 40;
+    var dur = 75 + Math.min(35, idx * 2);
+    var spRate = Math.max(7.2, 13.0 - idx * 0.28);
+    var cTime = Math.max(3.0, 4.0 - idx * 0.04);
+    var eTime = Math.max(3.6, 4.5 - idx * 0.04);
+    var pat = Math.max(26, 38 - idx * 0.5);
+    LEVELS.push({
+      name: th.name + (cycle > 1 ? ' ' + cycle : ''),
+      goal: stageGoal,
+      tables: tblCount,
+      duration: dur,
+      spawnRate: spRate,
+      cookTime: cTime,
+      eatTime: eTime,
+      patience: pat,
+      bg: th.bg,
+      floor1: th.floor1,
+      floor2: th.floor2,
+      wall: th.wall,
+      tempo: 118 + idx * 2,
+      key: th.key
+    });
+  }
+
+  var TOTAL_LEVELS = LEVELS.length;
 
   var DISHES = [
     { id: 0, name: 'Burger', color: '#ff8a65', top: '#ffb74d' },
@@ -42,7 +75,6 @@
     { name: 'Froggy', body: '#a5d6a7', ear: '#43a047', type: 'frog' }
   ];
 
-  // Speed presets: 1.0 (Chill), 1.5 (Fast default so iPhone feels snappy), 2.0 (Turbo)
   var save = {
     nick: 'Chef Adi',
     bank: 0,
@@ -61,7 +93,7 @@
         if (parsed && typeof parsed === 'object') {
           if (typeof parsed.nick === 'string' && parsed.nick.length > 0) save.nick = parsed.nick.slice(0, 16);
           if (typeof parsed.bank === 'number') save.bank = Math.max(0, Math.floor(parsed.bank));
-          if (typeof parsed.unlocked === 'number') save.unlocked = Math.min(5, Math.max(1, Math.floor(parsed.unlocked)));
+          if (typeof parsed.unlocked === 'number') save.unlocked = Math.min(TOTAL_LEVELS, Math.max(1, Math.floor(parsed.unlocked)));
           if (typeof parsed.shoes === 'number') save.shoes = Math.min(4, Math.max(1, Math.floor(parsed.shoes)));
           if (typeof parsed.stove === 'number') save.stove = Math.min(4, Math.max(1, Math.floor(parsed.stove)));
           if (typeof parsed.coffee === 'number') save.coffee = Math.min(4, Math.max(1, Math.floor(parsed.coffee)));
@@ -446,7 +478,7 @@
   }
 
   function startShift(lvlIdx) {
-    selectedLevel = lvlIdx;
+    selectedLevel = Math.min(TOTAL_LEVELS - 1, Math.max(0, lvlIdx));
     computeLayout();
     var lvl = LEVELS[selectedLevel];
     shiftTime = 0;
@@ -696,7 +728,6 @@
   }
 
   function update(rawDt) {
-    // Apply user-controlled speed multiplier so iPhone and PC match user's preferred speed
     var dt = rawDt * save.speedMul;
     animTime += dt;
     if (state !== 'play') return;
@@ -809,7 +840,7 @@
 
     save.bank += shiftEarned;
     var won = shiftEarned >= shiftGoal;
-    if (won && selectedLevel + 1 >= save.unlocked && save.unlocked < 5) {
+    if (won && selectedLevel + 1 >= save.unlocked && save.unlocked < TOTAL_LEVELS) {
       save.unlocked = selectedLevel + 2;
     }
     writeSave();
@@ -824,7 +855,7 @@
     document.getElementById('st-bank').textContent = '$' + save.bank;
 
     var btnNext = document.getElementById('btn-next');
-    if (won && selectedLevel < 4) {
+    if (won && selectedLevel < TOTAL_LEVELS - 1) {
       btnNext.style.display = 'block';
     } else {
       btnNext.style.display = 'none';
@@ -1175,6 +1206,7 @@
   function refreshMenuUI() {
     nickInput.value = save.nick;
     unlockedLbl.textContent = String(save.unlocked);
+    totalLvlsLbl.textContent = String(TOTAL_LEVELS);
     bankLbl.textContent = String(save.bank);
     syncSpeedButtons();
 
@@ -1182,7 +1214,7 @@
     lvlDescEl.textContent = 'Stage ' + (selectedLevel + 1) + ': ' + lvl.name + ' · Goal $' + lvl.goal;
 
     lvlGrid.innerHTML = '';
-    for (var i = 0; i < 5; i++) {
+    for (var i = 0; i < TOTAL_LEVELS; i++) {
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'lvl-btn' + (i === selectedLevel ? ' sel' : '') + (i + 1 > save.unlocked ? ' lock' : '');
@@ -1278,7 +1310,7 @@
     startShift(selectedLevel);
   });
   document.getElementById('btn-next').addEventListener('click', function() {
-    if (selectedLevel < 4) {
+    if (selectedLevel < TOTAL_LEVELS - 1) {
       startShift(selectedLevel + 1);
     } else {
       goMenu();
