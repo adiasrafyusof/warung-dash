@@ -20,7 +20,6 @@
 
   var STORAGE_KEY = 'warung_dash_kids_v1';
 
-  // Kid-friendly bright pastel & candy themes + slightly gentler patience
   var LEVELS = [
     { name: 'Sunny Kitchen', goal: 120, tables: 2, duration: 75, spawnRate: 13.0, cookTime: 4.0, eatTime: 4.5, patience: 38, bg: '#4fc3f7', floor1: '#fff9c4', floor2: '#ffe082', wall: '#ff8a65', tempo: 118, key: 261.63 },
     { name: 'Candy Picnic', goal: 220, tables: 3, duration: 85, spawnRate: 11.5, cookTime: 3.8, eatTime: 4.3, patience: 35, bg: '#f48fb1', floor1: '#fce4ec', floor2: '#f8bbd0', wall: '#ec407a', tempo: 124, key: 293.66 },
@@ -29,14 +28,12 @@
     { name: 'Starlight Party', goal: 650, tables: 4, duration: 105, spawnRate: 8.0, cookTime: 3.3, eatTime: 3.8, patience: 30, bg: '#5c6bc0', floor1: '#e8eaf6', floor2: '#c5cae9', wall: '#3949ab', tempo: 142, key: 392.00 }
   ];
 
-  // Cute illustrated foods: Burger, Cupcake, Watermelon Juice/Salad
   var DISHES = [
     { id: 0, name: 'Burger', color: '#ff8a65', top: '#ffb74d' },
     { id: 1, name: 'Cupcake', color: '#f06292', top: '#fff59d' },
     { id: 2, name: 'Melon', color: '#66bb6a', top: '#ef5350' }
   ];
 
-  // Cute animal/character buddies
   var BUDDIES = [
     { name: 'Bunny', body: '#fff5f7', ear: '#f48fb1', type: 'bunny' },
     { name: 'Bear', body: '#d7ccc8', ear: '#8d6e63', type: 'bear' },
@@ -207,11 +204,9 @@
     ctx.closePath();
   }
 
-  // Draw cute cartoon food icon
   function drawDishIcon(dishId, cx, cy, rad) {
     ctx.save();
     if (dishId === 0) {
-      // Cute Burger
       ctx.fillStyle = '#ffb74d';
       ctx.beginPath();
       ctx.arc(cx, cy - rad * 0.1, rad * 0.85, Math.PI, 0);
@@ -223,7 +218,6 @@
       ctx.fillStyle = '#ffb74d';
       ctx.fillRect(cx - rad * 0.8, cy + rad * 0.45, rad * 1.6, rad * 0.3);
     } else if (dishId === 1) {
-      // Cute Cupcake
       ctx.fillStyle = '#4fc3f7';
       ctx.beginPath();
       ctx.moveTo(cx - rad * 0.7, cy);
@@ -241,7 +235,6 @@
       ctx.arc(cx, cy - rad * 0.85, rad * 0.25, 0, Math.PI * 2);
       ctx.fill();
     } else {
-      // Cute Watermelon Slice
       ctx.fillStyle = '#43a047';
       ctx.beginPath();
       ctx.arc(cx, cy - rad * 0.25, rad * 0.9, 0, Math.PI);
@@ -260,10 +253,8 @@
     ctx.restore();
   }
 
-  // Draw cute kawaii animal customer face
   function drawBuddyFace(buddy, cx, cy, rad) {
     ctx.save();
-    // Ears
     ctx.fillStyle = buddy.ear;
     if (buddy.type === 'bunny') {
       ctx.beginPath();
@@ -286,7 +277,6 @@
       ctx.fill();
     }
 
-    // Head circle
     ctx.fillStyle = buddy.body;
     ctx.beginPath();
     ctx.arc(cx, cy, rad, 0, Math.PI * 2);
@@ -295,21 +285,18 @@
     ctx.strokeStyle = '#5d4037';
     ctx.stroke();
 
-    // Eyes
     ctx.fillStyle = '#3e2723';
     ctx.beginPath();
     ctx.arc(cx - rad * 0.34, cy - rad * 0.08, rad * 0.13, 0, Math.PI * 2);
     ctx.arc(cx + rad * 0.34, cy - rad * 0.08, rad * 0.13, 0, Math.PI * 2);
     ctx.fill();
 
-    // Rosy cheeks
     ctx.fillStyle = '#ff8a80';
     ctx.beginPath();
     ctx.arc(cx - rad * 0.52, cy + rad * 0.18, rad * 0.15, 0, Math.PI * 2);
     ctx.arc(cx + rad * 0.52, cy + rad * 0.18, rad * 0.15, 0, Math.PI * 2);
     ctx.fill();
 
-    // Smile
     ctx.strokeStyle = '#3e2723';
     ctx.lineWidth = 1.6;
     ctx.beginPath();
@@ -833,7 +820,6 @@
     ctx.fillStyle = lvl.bg;
     ctx.fillRect(0, 0, W, H);
 
-    // Cheerful floating clouds in sky background
     ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
     var cloudX = (animTime * 14) % (W + 120) - 60;
     ctx.beginPath();
@@ -842,8 +828,7 @@
     ctx.arc(cloudX + 42, layout.hudY + 20, 20, 0, Math.PI * 2);
     ctx.fill();
 
-    // Top HUD Pill Card
-    var barW = Math.max(115, W - 165);
+    var barW = Math.max(115, W - 180);
     ctx.fillStyle = '#fffde7';
     rr(10, layout.hudY - 2, barW + 14, 52, 12);
     ctx.fill();
@@ -870,7 +855,6 @@
     rr(18, layout.hudY + 40, (barW - 4) * pct, 6, 3);
     ctx.fill();
 
-    // Bright Toy Kitchen Counter
     ctx.fillStyle = lvl.wall;
     rr(10, layout.kitchenY, W - 20, layout.kitchenH, 14);
     ctx.fill();
@@ -915,7 +899,6 @@
       }
     }
 
-    // Juice Bar & Bin slots
     var cf = layout.coffeeRect;
     ctx.fillStyle = '#fff59d';
     rr(cf.x, cf.y, cf.w, cf.h, 10);
@@ -938,7 +921,6 @@
     ctx.fillStyle = '#c62828';
     ctx.fillText('BIN', tr.x + tr.w * 0.5, tr.y + tr.h * 0.52);
 
-    // Sunny Pastel Checkered Dining Floor
     ctx.save();
     rr(10, layout.floorY, W - 20, layout.floorH, 16);
     ctx.clip();
@@ -956,19 +938,16 @@
     rr(10, layout.floorY, W - 20, layout.floorH, 16);
     ctx.stroke();
 
-    // Draw Cute Round Tables & Animal Friends
     for (var t = 0; t < layout.tables.length; t++) {
       var lt = layout.tables[t];
       var tbl = tables[t];
 
-      // Wooden Chairs
       ctx.fillStyle = '#8d6e63';
       ctx.beginPath();
       ctx.arc(lt.cx - lt.r - 10, lt.cy, 13, 0, Math.PI * 2);
       ctx.arc(lt.cx + lt.r + 10, lt.cy, 13, 0, Math.PI * 2);
       ctx.fill();
 
-      // Table top
       ctx.fillStyle = tbl.state === 'empty' ? '#fffde7' : '#ffffff';
       ctx.beginPath();
       ctx.arc(lt.cx, lt.cy, lt.r, 0, Math.PI * 2);
@@ -977,7 +956,6 @@
       ctx.strokeStyle = tbl.state === 'ordering' ? '#ffb300' : (tbl.state === 'dirty' ? '#ff7043' : '#6d4c41');
       ctx.stroke();
 
-      // Seated Cute Animal Buddies
       if (tbl.party) {
         drawBuddyFace(tbl.party.buddy, lt.cx - lt.r - 10, lt.cy, 11);
         if (tbl.party.size > 1) {
@@ -985,7 +963,6 @@
         }
       }
 
-      // Table status icon/bubble
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       if (tbl.state === 'empty') {
@@ -1016,7 +993,6 @@
         ctx.fillText('CLEAN!', lt.cx, lt.cy);
       }
 
-      // Patience bar above table
       if (tbl.state === 'ordering' || tbl.state === 'waiting') {
         var pPct = Math.max(0, tbl.patience / tbl.maxPatience);
         var bw = lt.r * 1.5;
@@ -1029,7 +1005,6 @@
       }
     }
 
-    // Draw Cute Kawaii Little Chef
     if (state === 'play' || state === 'pause') {
       var bob = Math.sin(animTime * 8) * 2;
       ctx.fillStyle = 'rgba(93, 64, 55, 0.25)';
@@ -1037,7 +1012,6 @@
       ctx.ellipse(chef.x, chef.y + 18, 17, 7, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Chef Body / Face
       ctx.fillStyle = '#ffe0b2';
       ctx.beginPath();
       ctx.arc(chef.x, chef.y + bob, 16, 0, Math.PI * 2);
@@ -1046,7 +1020,6 @@
       ctx.strokeStyle = '#5d4037';
       ctx.stroke();
 
-      // Cute Chef Puffy Hat
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
       ctx.arc(chef.x - 6, chef.y - 14 + bob, 7, 0, Math.PI * 2);
@@ -1055,7 +1028,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Kawaii Eyes & Smile
       ctx.fillStyle = '#3e2723';
       ctx.beginPath();
       ctx.arc(chef.x - 5, chef.y - 1 + bob, 2.2, 0, Math.PI * 2);
@@ -1067,7 +1039,6 @@
       ctx.arc(chef.x + 8, chef.y + 3 + bob, 2.5, 0, Math.PI * 2);
       ctx.fill();
 
-      // Held items in hands
       for (var h = 0; h < chef.hands.length; h++) {
         var hx = chef.x + (h === 0 ? -22 : 22);
         var hy = chef.y + bob;
@@ -1085,7 +1056,6 @@
       }
     }
 
-    // Bottom Entrance Queue
     ctx.fillStyle = lvl.wall;
     rr(10, layout.doorY, W - 20, layout.doorH, 14);
     ctx.fill();
@@ -1127,7 +1097,6 @@
       ctx.fill();
     }
 
-    // Floaters
     for (var f = 0; f < floaters.length; f++) {
       var fl = floaters[f];
       ctx.fillStyle = fl.color;
@@ -1136,7 +1105,6 @@
       ctx.fillText(fl.text, fl.x, fl.y);
     }
 
-    // Toasts
     for (var ti = 0; ti < toasts.length; ti++) {
       var ty = layout.floorY + 20 + ti * 30;
       ctx.fillStyle = '#fffde7';
@@ -1295,18 +1263,34 @@
 
   window.addEventListener('resize', computeLayout);
 
+  // Robust cross-browser animation loop (Safari iOS 12 fallback if rAF stalls)
   var lastTs = 0;
-  function loop(ts) {
-    if (!lastTs) lastTs = ts;
-    var dt = (ts - lastTs) / 1000;
-    lastTs = ts;
+  var rafId = 0;
+  function tick(ts) {
+    var now = ts || Date.now();
+    if (!lastTs) lastTs = now;
+    var dt = (now - lastTs) / 1000;
+    lastTs = now;
     if (dt > 1 / 30) dt = 1 / 30;
     if (dt < 0) dt = 0;
 
     update(dt);
     draw();
-    window.requestAnimationFrame(loop);
   }
+
+  function loop(ts) {
+    tick(ts);
+    if (window.requestAnimationFrame) {
+      rafId = window.requestAnimationFrame(loop);
+    }
+  }
+
+  // Fallback interval ensures canvas always renders even if rAF throttles on iOS PWA
+  setInterval(function() {
+    if (Date.now() - lastTs > 80) {
+      tick(Date.now());
+    }
+  }, 50);
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(function() {});
@@ -1317,5 +1301,8 @@
 
   computeLayout();
   refreshMenuUI();
-  window.requestAnimationFrame(loop);
+  draw();
+  if (window.requestAnimationFrame) {
+    rafId = window.requestAnimationFrame(loop);
+  }
 })();
