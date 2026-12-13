@@ -100,9 +100,18 @@
     doorSlots: []
   };
 
+  function getViewportSize() {
+    var w = window.innerWidth || document.documentElement.clientWidth || (canvas && canvas.clientWidth) || 375;
+    var h = window.innerHeight || document.documentElement.clientHeight || (canvas && canvas.clientHeight) || 667;
+    if (w < 200) w = 375;
+    if (h < 300) h = 667;
+    return { w: w, h: h };
+  }
+
   function computeLayout() {
-    W = window.innerWidth || 375;
-    H = window.innerHeight || 667;
+    var vp = getViewportSize();
+    W = vp.w;
+    H = vp.h;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.floor(W * dpr);
     canvas.height = Math.floor(H * dpr);
@@ -476,6 +485,7 @@
     ovPause.className = 'ov';
     ovEnd.className = 'ov';
     btnPause.style.display = 'block';
+    draw();
     if (soundOn) {
       initAudio();
       startMusic();
@@ -941,6 +951,7 @@
     for (var t = 0; t < layout.tables.length; t++) {
       var lt = layout.tables[t];
       var tbl = tables[t];
+      if (!tbl) continue;
 
       ctx.fillStyle = '#8d6e63';
       ctx.beginPath();
@@ -1261,11 +1272,12 @@
     handleTap(e.clientX, e.clientY);
   });
 
-  window.addEventListener('resize', computeLayout);
+  window.addEventListener('resize', function() {
+    computeLayout();
+    draw();
+  });
 
-  // Robust cross-browser animation loop (Safari iOS 12 fallback if rAF stalls)
   var lastTs = 0;
-  var rafId = 0;
   function tick(ts) {
     var now = ts || Date.now();
     if (!lastTs) lastTs = now;
@@ -1281,11 +1293,10 @@
   function loop(ts) {
     tick(ts);
     if (window.requestAnimationFrame) {
-      rafId = window.requestAnimationFrame(loop);
+      window.requestAnimationFrame(loop);
     }
   }
 
-  // Fallback interval ensures canvas always renders even if rAF throttles on iOS PWA
   setInterval(function() {
     if (Date.now() - lastTs > 80) {
       tick(Date.now());
@@ -1293,7 +1304,9 @@
   }, 50);
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').catch(function() {});
+    navigator.serviceWorker.register('sw.js').then(function(reg) {
+      try { reg.update(); } catch (e) {}
+    }).catch(function() {});
     navigator.serviceWorker.ready.then(function() {
       offlineStatus.textContent = 'Ready to play offline';
     }).catch(function() {});
@@ -1303,6 +1316,6 @@
   refreshMenuUI();
   draw();
   if (window.requestAnimationFrame) {
-    rafId = window.requestAnimationFrame(loop);
+    window.requestAnimationFrame(loop);
   }
 })();
